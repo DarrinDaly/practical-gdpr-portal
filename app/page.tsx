@@ -10,7 +10,7 @@ export default async function Home() {
   const { data: orgs } = await supabase.from('organisations').select('id, name').order('name')
 
   // Client users with one organisation go straight in.
-  if (!viewer.isDpo && orgs?.length === 1) redirect(`/o/${orgs[0].id}/ropa`)
+  if (!viewer.isDpo && orgs?.length === 1) redirect(`/o/${orgs[0].id}`)
 
   return (
     <main className="login-wrap" style={{ alignItems: 'flex-start', paddingTop: 80 }}>
@@ -26,7 +26,7 @@ export default async function Home() {
         {orgs && orgs.length > 0 ? (
           <div className="stack" style={{ gap: 4 }}>
             {orgs.map((o) => (
-              <Link key={o.id} href={`/o/${o.id}/ropa`} className="activity-link">
+              <Link key={o.id} href={`/o/${o.id}`} className="activity-link">
                 <span className="activity-name">{o.name}</span>
                 <span aria-hidden="true">→</span>
               </Link>

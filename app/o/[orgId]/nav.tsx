@@ -4,10 +4,10 @@ import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 
 const ITEMS: { label: string; path: string | null }[] = [
+  { label: 'Dashboard', path: '' },
   { label: 'Records of processing', path: 'ropa' },
-  { label: 'Dashboard', path: null },
-  { label: 'Subject access requests', path: null },
-  { label: 'Breaches & incidents', path: null },
+  { label: 'Subject access requests', path: 'requests' },
+  { label: 'Breaches & incidents', path: 'incidents' },
   { label: 'DPIAs', path: null },
   { label: 'Processors & contracts', path: null },
   { label: 'Policies', path: null },
@@ -16,24 +16,25 @@ const ITEMS: { label: string; path: string | null }[] = [
 
 export function Nav({ orgId }: { orgId: string }) {
   const pathname = usePathname()
+  const base = `/o/${orgId}`
   return (
     <nav className="nav" aria-label="Portal">
-      {ITEMS.map((item) =>
-        item.path ? (
-          <Link
-            key={item.label}
-            href={`/o/${orgId}/${item.path}`}
-            className={pathname.startsWith(`/o/${orgId}/${item.path}`) ? 'active' : undefined}
-            aria-current={pathname.startsWith(`/o/${orgId}/${item.path}`) ? 'page' : undefined}
-          >
+      {ITEMS.map((item) => {
+        if (item.path === null) {
+          return (
+            <span key={item.label} className="soon" title="Coming soon">
+              {item.label}
+            </span>
+          )
+        }
+        const href = item.path ? `${base}/${item.path}` : base
+        const active = item.path ? pathname.startsWith(href) : pathname === base
+        return (
+          <Link key={item.label} href={href} className={active ? 'active' : undefined} aria-current={active ? 'page' : undefined}>
             {item.label}
           </Link>
-        ) : (
-          <span key={item.label} className="soon" title="Coming soon">
-            {item.label}
-          </span>
         )
-      )}
+      })}
     </nav>
   )
 }

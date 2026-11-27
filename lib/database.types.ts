@@ -75,12 +75,54 @@ export type Database = {
           { foreignKeyName: 'ropa_activities_org_id_fkey'; columns: ['org_id']; isOneToOne: false; referencedRelation: 'organisations'; referencedColumns: ['id'] },
         ]
       }
+      dsar_requests: {
+        Row: {
+          id: string; org_id: string; ref: string | null; requester_name: string; requester_contact: string | null
+          request_type: Database['public']['Enums']['request_type']; details: string | null; received_on: string
+          due_on: string; extended: boolean; extension_reason: string | null; identity_verified: boolean
+          status: Database['public']['Enums']['request_status']; closed_on: string | null; outcome_notes: string | null
+          created_by: string | null; created_at: string; updated_at: string
+        }
+        Insert: {
+          id?: string; org_id: string; ref?: string | null; requester_name: string; requester_contact?: string | null
+          request_type?: Database['public']['Enums']['request_type']; details?: string | null; received_on?: string
+          due_on?: string; extended?: boolean; extension_reason?: string | null; identity_verified?: boolean
+          status?: Database['public']['Enums']['request_status']; closed_on?: string | null; outcome_notes?: string | null
+          created_by?: string | null; created_at?: string; updated_at?: string
+        }
+        Update: Partial<Database['public']['Tables']['dsar_requests']['Insert']>
+        Relationships: []
+      }
+      incidents: {
+        Row: {
+          id: string; org_id: string; ref: string | null; title: string; description: string | null
+          discovered_at: string; occurred_at: string | null; data_affected: string | null; people_affected: number | null
+          containment: string | null; risk_level: Database['public']['Enums']['incident_risk']; assessment_notes: string | null
+          dpc_notified_at: string | null; dpc_reference: string | null; individuals_notified_at: string | null
+          status: Database['public']['Enums']['incident_status']; closed_at: string | null; reported_by: string | null
+          created_at: string; updated_at: string
+        }
+        Insert: {
+          id?: string; org_id: string; ref?: string | null; title: string; description?: string | null
+          discovered_at?: string; occurred_at?: string | null; data_affected?: string | null; people_affected?: number | null
+          containment?: string | null; risk_level?: Database['public']['Enums']['incident_risk']; assessment_notes?: string | null
+          dpc_notified_at?: string | null; dpc_reference?: string | null; individuals_notified_at?: string | null
+          status?: Database['public']['Enums']['incident_status']; closed_at?: string | null; reported_by?: string | null
+          created_at?: string; updated_at?: string
+        }
+        Update: Partial<Database['public']['Tables']['incidents']['Insert']>
+        Relationships: []
+      }
     }
     Views: { [_ in never]: never }
     Functions: { [_ in never]: never }
     Enums: {
       action_status: 'not_started' | 'in_progress' | 'done'
       member_role: 'owner' | 'editor' | 'viewer'
+      request_type: 'access' | 'erasure' | 'rectification' | 'restriction' | 'portability' | 'objection' | 'other'
+      request_status: 'open' | 'completed' | 'refused' | 'withdrawn'
+      incident_risk: 'not_assessed' | 'unlikely' | 'risk' | 'high_risk'
+      incident_status: 'open' | 'closed'
     }
     CompositeTypes: { [_ in never]: never }
   }

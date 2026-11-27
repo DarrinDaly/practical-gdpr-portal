@@ -54,7 +54,7 @@ export default async function AdminOrgPage({ params }: { params: Promise<{ orgId
           <div className="eyebrow"><Link href="/admin">Clients &amp; people</Link></div>
           <h1>{org.name}</h1>
         </div>
-        <Link href={`/o/${orgId}/ropa`} className="btn btn-secondary">Open this client’s portal</Link>
+        <Link href={`/o/${orgId}`} className="btn btn-secondary">Open this client’s portal</Link>
       </header>
 
       {!keyOk && (

@@ -24,13 +24,14 @@ export const STATUS_LABEL: Record<ActionStatus, string> = {
 
 export function isOverdue(due: string | null, status: ActionStatus): boolean {
   if (!due || status === 'done') return false
-  const today = new Date().toISOString().slice(0, 10)
+  const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Dublin' }).format(new Date())
   return due < today
 }
 
 export function formatDate(d: string | null): string {
   if (!d) return '—'
-  return new Date(d + (d.length === 10 ? 'T00:00:00' : '')).toLocaleDateString('en-IE', {
+  return new Date(d.length === 10 ? d + 'T12:00:00Z' : d).toLocaleDateString('en-IE', {
+    timeZone: 'Europe/Dublin',
     day: 'numeric',
     month: 'short',
     year: 'numeric',
