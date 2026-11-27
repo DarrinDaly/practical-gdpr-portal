@@ -1,6 +1,6 @@
 import Link from 'next/link'
 import { requireOrg } from '@/lib/session'
-import { BrandMark } from '@/app/brand'
+import { Sidebar } from '@/app/sidebar'
 import { Nav } from './nav'
 
 export default async function OrgLayout({
@@ -15,21 +15,14 @@ export default async function OrgLayout({
 
   return (
     <div className="shell">
-      <aside className="sidebar">
-        <div className="brand">
-          <BrandMark />
-          <div>
-            <div className="brand-name">Practical GDPR</div>
-            <div className="brand-sub">Compliance portal</div>
-          </div>
-        </div>
+      <Sidebar subtitle="Compliance portal">
         <div>
           <div className="nav-label">Organisation</div>
           <div style={{ padding: '4px 12px', fontWeight: 600 }}>{org.name}</div>
           {viewer.isDpo && (
-            <div style={{ display: 'flex', gap: 14, padding: '0 12px' }}>
-              <Link href="/" className="small" style={{ color: 'var(--grey-on-dark)' }}>Switch client</Link>
-              <Link href={`/admin/o/${orgId}`} className="small" style={{ color: 'var(--grey-on-dark)' }}>Manage people</Link>
+            <div className="sidebar-links">
+              <Link href="/">Switch client</Link>
+              <Link href={`/admin/o/${orgId}`}>Manage people</Link>
             </div>
           )}
         </div>
@@ -40,7 +33,7 @@ export default async function OrgLayout({
             <button type="submit" style={{ width: '100%' }}>Sign out</button>
           </form>
         </div>
-      </aside>
+      </Sidebar>
       <main className="main">{children}</main>
     </div>
   )

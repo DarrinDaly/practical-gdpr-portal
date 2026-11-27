@@ -3,7 +3,7 @@ import { createClient } from '@/lib/supabase/server'
 import { requireOrg } from '@/lib/session'
 import { STATUS_LABEL, formatDate, isOverdue } from '@/lib/ropa'
 import {
-  REQUEST_TYPE_LABEL, RISK_LABEL, RISK_TONE, hoursLeft, needsDpcAction, requestDeadline, daysUntil,
+  REQUEST_TYPE_LABEL, RISK_LABEL, RISK_TONE, formatDateTimeIE, hoursLeft, needsDpcAction, requestDeadline, daysUntil,
 } from '@/lib/deadlines'
 
 function greeting() {
@@ -133,10 +133,10 @@ export default async function Dashboard({ params }: { params: Promise<{ orgId: s
                       ? urgent
                         ? h > 0 ? `${h} of 72 hours left to notify the DPC` : '72-hour window passed'
                         : i.dpc_notified_at ? 'DPC notified' : RISK_LABEL[i.risk_level]
-                      : 'Closed'}
+                      : `Aware ${formatDateTimeIE(i.discovered_at)}`}
                   </span>
                 </span>
-                <span className={`pill pill-${open ? RISK_TONE[i.risk_level] : 'done'}`}>
+                <span className={`pill pill-${open ? (i.risk_level === 'not_assessed' ? 'overdue' : RISK_TONE[i.risk_level]) : 'done'}`}>
                   {open ? (i.risk_level === 'not_assessed' ? 'Assess now' : RISK_LABEL[i.risk_level].replace(' to individuals', '')) : 'Closed'}
                 </span>
               </Link>

@@ -59,7 +59,7 @@ export default async function IncidentsPage({
                       : i.dpc_notified_at ? ' · DPC notified' : ''}
                 </span>
               </span>
-              <span className={`pill pill-${closed ? 'done' : RISK_TONE[i.risk_level]}`}>
+              <span className={`pill pill-${closed ? 'done' : i.risk_level === 'not_assessed' ? 'overdue' : RISK_TONE[i.risk_level]}`}>
                 {closed ? 'Closed' : i.risk_level === 'not_assessed' ? 'Assess now' : RISK_LABEL[i.risk_level].replace(' to individuals', '')}
               </span>
             </Link>

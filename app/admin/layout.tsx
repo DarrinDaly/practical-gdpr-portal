@@ -1,20 +1,13 @@
 import Link from 'next/link'
 import { requireDpo } from '@/lib/session'
-import { BrandMark } from '@/app/brand'
+import { Sidebar } from '@/app/sidebar'
 
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {
   const viewer = await requireDpo()
 
   return (
     <div className="shell">
-      <aside className="sidebar">
-        <div className="brand">
-          <BrandMark />
-          <div>
-            <div className="brand-name">Practical GDPR</div>
-            <div className="brand-sub">DPO admin</div>
-          </div>
-        </div>
+      <Sidebar subtitle="DPO admin">
         <nav className="nav" aria-label="Admin">
           <Link href="/admin" className="active">Clients &amp; people</Link>
           <Link href="/">Open a client’s portal</Link>
@@ -25,7 +18,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
             <button type="submit" style={{ width: '100%' }}>Sign out</button>
           </form>
         </div>
-      </aside>
+      </Sidebar>
       <main className="main">{children}</main>
     </div>
   )
