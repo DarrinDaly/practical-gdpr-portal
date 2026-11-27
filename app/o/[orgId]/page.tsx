@@ -3,7 +3,7 @@ import { createClient } from '@/lib/supabase/server'
 import { requireOrg } from '@/lib/session'
 import { STATUS_LABEL, formatDate, isOverdue } from '@/lib/ropa'
 import {
-  REQUEST_TYPE_LABEL, RISK_LABEL, RISK_TONE, formatDateTimeIE, hoursLeft, needsDpcAction, requestDeadline, daysUntil,
+  REQUEST_TYPE_LABEL, RISK_LABEL, RISK_TONE, formatDateTimeIE, hoursLeft, needsDpcAction, needsIndividualsTold, requestDeadline, daysUntil,
 } from '@/lib/deadlines'
 
 function greeting() {
@@ -20,7 +20,7 @@ export default async function Dashboard({ params }: { params: Promise<{ orgId: s
     supabase.from('ropa_activities').select('id, last_reviewed').eq('org_id', orgId),
     supabase.from('dsar_requests').select('id, ref, requester_name, request_type, received_on, due_on, status')
       .eq('org_id', orgId).eq('status', 'open').order('due_on'),
-    supabase.from('incidents').select('id, ref, title, discovered_at, risk_level, dpc_notified_at, status')
+    supabase.from('incidents').select('id, ref, title, discovered_at, risk_level, dpc_notified_at, individuals_notified_at, status')
       .eq('org_id', orgId).order('discovered_at', { ascending: false }).limit(20),
     supabase.from('actions').select('id, title, owner_name, due_date, status, risk_id, risks(activity_id)')
       .eq('org_id', orgId).neq('status', 'done').order('due_date', { nullsFirst: false }).limit(50),
@@ -33,7 +33,9 @@ export default async function Dashboard({ params }: { params: Promise<{ orgId: s
   const urgentIncident = openIncidents.find(needsDpcAction)
   const openActions = actions.data ?? []
   const overdueActions = openActions.filter((a) => isOverdue(a.due_date, a.status))
-  const dueSoon = openRequests.filter((r) => daysUntil(r.due_on) <= 7)
+  const overdueRequests = openRequests.filter((r) => daysUntil(r.due_on) < 0)
+  const dueSoon = openRequests.filter((r) => { const d = daysUntil(r.due_on); return d >= 0 && d <= 7 })
+  const tellPeople = openIncidents.filter(needsIndividualsTold)
   const reviewedLast = activities.map((a) => a.last_reviewed).filter(Boolean).sort().at(-1) ?? null
 
   const firstName = viewer.fullName?.split(' ')[0]
@@ -72,15 +74,19 @@ export default async function Dashboard({ params }: { params: Promise<{ orgId: s
         <Link href={`/o/${orgId}/requests`} className="stat">
           <span className="stat-label">Open access requests</span>
           <span className="stat-value">{openRequests.length}</span>
-          <span className={`stat-note ${dueSoon.length ? 'warn' : 'ok'}`}>
-            {dueSoon.length ? `${dueSoon.length} due within 7 days` : 'Nothing due this week'}
+          <span className={`stat-note ${overdueRequests.length ? 'bad' : dueSoon.length ? 'warn' : 'ok'}`}>
+            {overdueRequests.length
+              ? `${overdueRequests.length} overdue${dueSoon.length ? `, ${dueSoon.length} due this week` : ''}`
+              : dueSoon.length ? `${dueSoon.length} due within 7 days` : 'Nothing due this week'}
           </span>
         </Link>
         <Link href={`/o/${orgId}/incidents`} className="stat">
           <span className="stat-label">Open incidents</span>
           <span className="stat-value">{openIncidents.length}</span>
-          <span className={`stat-note ${openIncidents.some(needsDpcAction) ? 'bad' : 'ok'}`}>
-            {openIncidents.some(needsDpcAction) ? 'Needs a DPC decision' : 'None needing action'}
+          <span className={`stat-note ${openIncidents.some(needsDpcAction) || tellPeople.length ? 'bad' : 'ok'}`}>
+            {openIncidents.some(needsDpcAction)
+              ? 'Needs a DPC decision'
+              : tellPeople.length ? 'People affected not yet told' : 'None needing action'}
           </span>
         </Link>
         <Link href={`/o/${orgId}/ropa`} className="stat">
@@ -123,15 +129,16 @@ export default async function Dashboard({ params }: { params: Promise<{ orgId: s
           {incidents.slice(0, 5).map((i) => {
             const open = i.status === 'open'
             const h = hoursLeft(i.discovered_at)
-            const urgent = needsDpcAction(i)
+            const urgent = needsDpcAction(i) || needsIndividualsTold(i)
             return (
               <Link key={i.id} href={`/o/${orgId}/incidents/${i.id}`} className={`list-row${urgent ? ' urgent' : ''}`}>
                 <span>
                   <span className="row-title">{[i.ref, i.title].filter(Boolean).join(' · ')}</span>
                   <span className="small muted">
                     {open
-                      ? urgent
+                      ? needsDpcAction(i)
                         ? h > 0 ? `${h} of 72 hours left to notify the DPC` : '72-hour window passed'
+                        : needsIndividualsTold(i) ? 'DPC notified · people affected not yet told'
                         : i.dpc_notified_at ? 'DPC notified' : RISK_LABEL[i.risk_level]
                       : `Aware ${formatDateTimeIE(i.discovered_at)}`}
                   </span>

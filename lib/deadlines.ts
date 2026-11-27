@@ -115,3 +115,8 @@ export function hoursLeft(discoveredAt: string): number {
 export function needsDpcAction(i: { risk_level: IncidentRisk; dpc_notified_at: string | null; status: string }) {
   return i.status === 'open' && !i.dpc_notified_at && i.risk_level !== 'unlikely'
 }
+
+/** High-risk incident where the people affected haven't been told yet (Art. 34). */
+export function needsIndividualsTold(i: { risk_level: IncidentRisk; individuals_notified_at?: string | null; status: string }) {
+  return i.status === 'open' && i.risk_level === 'high_risk' && !i.individuals_notified_at
+}

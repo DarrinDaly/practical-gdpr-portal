@@ -3,7 +3,7 @@ import { notFound } from 'next/navigation'
 import { createClient } from '@/lib/supabase/server'
 import { requireOrg } from '@/lib/session'
 import {
-  RISK_GUIDANCE, RISK_LABEL, RISK_TONE, formatDateTimeIE, hoursLeft, needsDpcAction, toLocalInputIE,
+  RISK_GUIDANCE, RISK_LABEL, RISK_TONE, formatDateTimeIE, hoursLeft, needsDpcAction, needsIndividualsTold, toLocalInputIE,
 } from '@/lib/deadlines'
 import { IncidentForm } from '../incident-form'
 import { deleteIncident } from '../actions'
@@ -70,6 +70,13 @@ export default async function IncidentPage({
             <div style={{ width: `${pct}%` }} />
           </div>
           {h <= 0 && <span className="small">Late notifications must include the reasons for the delay (Art. 33(1)).</span>}
+        </section>
+      )}
+
+      {!urgent && needsIndividualsTold(i) && (
+        <section className="alert-banner" aria-label="People affected not yet told">
+          <strong>The people affected haven’t been told yet</strong>
+          <span>This is a high-risk breach, so they must be told without undue delay (Art. 34). Record the date once done.</span>
         </section>
       )}
 

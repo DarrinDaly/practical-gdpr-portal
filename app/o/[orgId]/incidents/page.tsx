@@ -1,7 +1,7 @@
 import Link from 'next/link'
 import { createClient } from '@/lib/supabase/server'
 import { requireOrg } from '@/lib/session'
-import { RISK_LABEL, RISK_TONE, formatDateTimeIE, hoursLeft, needsDpcAction } from '@/lib/deadlines'
+import { RISK_LABEL, RISK_TONE, formatDateTimeIE, hoursLeft, needsDpcAction, needsIndividualsTold } from '@/lib/deadlines'
 
 export default async function IncidentsPage({
   params, searchParams,
@@ -17,7 +17,7 @@ export default async function IncidentsPage({
 
   const { data: incidents } = await supabase
     .from('incidents')
-    .select('id, ref, title, discovered_at, risk_level, dpc_notified_at, status, closed_at, people_affected')
+    .select('id, ref, title, discovered_at, risk_level, dpc_notified_at, individuals_notified_at, status, closed_at, people_affected')
     .eq('org_id', orgId)
     .eq('status', closed ? 'closed' : 'open')
     .order('discovered_at', { ascending: false })
@@ -43,7 +43,7 @@ export default async function IncidentsPage({
           <p className="empty">{closed ? 'No closed incidents.' : 'No open incidents.'}</p>
         )}
         {(incidents ?? []).map((i) => {
-          const urgent = needsDpcAction(i)
+          const urgent = needsDpcAction(i) || needsIndividualsTold(i)
           const h = hoursLeft(i.discovered_at)
           return (
             <Link key={i.id} href={`/o/${orgId}/incidents/${i.id}`} className={`list-row${urgent ? ' urgent' : ''}`}>
@@ -54,8 +54,9 @@ export default async function IncidentsPage({
                   {i.people_affected != null ? ` · ${i.people_affected} people` : ''}
                   {closed
                     ? ` · closed ${formatDateTimeIE(i.closed_at)}`
-                    : urgent
+                    : needsDpcAction(i)
                       ? h > 0 ? ` · ${h} of 72 hours left` : ' · 72-hour window passed'
+                      : needsIndividualsTold(i) ? ' · DPC notified · people affected not yet told'
                       : i.dpc_notified_at ? ' · DPC notified' : ''}
                 </span>
               </span>
