@@ -1,7 +1,7 @@
 import Link from 'next/link'
 import { redirect } from 'next/navigation'
 import { requireOrg } from '@/lib/session'
-import { NewActivityForm } from './form'
+import { ActivityForm } from '../activity-form'
 
 export default async function NewActivityPage({ params }: { params: Promise<{ orgId: string }> }) {
   const { orgId } = await params
@@ -16,7 +16,7 @@ export default async function NewActivityPage({ params }: { params: Promise<{ or
           <h1>Add processing activity</h1>
         </div>
       </header>
-      <NewActivityForm orgId={orgId} />
+      <ActivityForm orgId={orgId} />
     </>
   )
 }

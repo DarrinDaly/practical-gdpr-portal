@@ -27,9 +27,10 @@ export default async function OrgLayout({
           <div className="nav-label">Organisation</div>
           <div style={{ padding: '4px 12px', fontWeight: 600 }}>{org.name}</div>
           {viewer.isDpo && (
-            <Link href="/" className="small" style={{ padding: '0 12px', color: 'var(--grey-on-dark)' }}>
-              Switch client
-            </Link>
+            <div style={{ display: 'flex', gap: 14, padding: '0 12px' }}>
+              <Link href="/" className="small" style={{ color: 'var(--grey-on-dark)' }}>Switch client</Link>
+              <Link href={`/admin/o/${orgId}`} className="small" style={{ color: 'var(--grey-on-dark)' }}>Manage people</Link>
+            </div>
           )}
         </div>
         <Nav orgId={orgId} />

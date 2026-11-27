@@ -39,9 +39,12 @@ export default async function Home() {
               : 'Your account isn’t linked to an organisation yet. Please contact your DPO.'}
           </p>
         )}
-        <form action="/auth/signout" method="post">
-          <button className="btn btn-secondary" type="submit">Sign out</button>
-        </form>
+        <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
+          {viewer.isDpo && <Link href="/admin" className="btn">Manage clients &amp; people</Link>}
+          <form action="/auth/signout" method="post">
+            <button className="btn btn-secondary" type="submit">Sign out</button>
+          </form>
+        </div>
       </div>
     </main>
   )

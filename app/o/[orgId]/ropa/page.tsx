@@ -5,7 +5,7 @@ import {
   IMPACT, LIKELIHOOD, RATING_ORDER, ROPA_FIELDS, STATUS_LABEL,
   formatDate, isOverdue, ratingFor, type ActionStatus, type Rating,
 } from '@/lib/ropa'
-import { createAction, createRisk, setActionStatus } from './actions'
+import { createAction, createRisk, deleteAction, deleteRisk, updateAction, updateRisk } from './actions'
 
 type Activity = {
   id: string; ref: string | null; name: string; department: string | null; owner_name: string | null
@@ -96,7 +96,12 @@ export default async function RopaPage({
                     </div>
                     <h2>{selected.name}</h2>
                   </div>
-                  <span className="small muted">Last reviewed {formatDate(selected.last_reviewed)}</span>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
+                    <span className="small muted">Last reviewed {formatDate(selected.last_reviewed)}</span>
+                    {canEdit && (
+                      <Link href={`/o/${orgId}/ropa/${selected.id}/edit`} className="btn btn-secondary btn-small">Edit activity</Link>
+                    )}
+                  </div>
                 </div>
                 <div className="facts">
                   {ROPA_FIELDS.filter((f) => selected[f.key]).map((f) => (
@@ -130,28 +135,79 @@ export default async function RopaPage({
                       <span className={`pill pill-${rating.toLowerCase()}`}>{rating} risk</span>
                     </div>
 
+                    {canEdit && (
+                      <details className="add edit-panel">
+                        <summary className="link-button">Edit risk</summary>
+                        <form action={updateRisk} className="stack">
+                          <input type="hidden" name="org_id" value={orgId} />
+                          <input type="hidden" name="risk_id" value={r.id} />
+                          <label>Risk<input name="title" required maxLength={300} defaultValue={r.title} /></label>
+                          <label>Description <span className="hint">Optional</span><textarea name="description" defaultValue={r.description ?? ''} /></label>
+                          <div className="form-grid">
+                            <label>Likelihood
+                              <select name="likelihood" defaultValue={String(r.likelihood)}>
+                                {LIKELIHOOD.map((l, i) => <option key={l} value={i + 1}>{i + 1} – {l}</option>)}
+                              </select>
+                            </label>
+                            <label>Impact
+                              <select name="impact" defaultValue={String(r.impact)}>
+                                {IMPACT.map((l, i) => <option key={l} value={i + 1}>{i + 1} – {l}</option>)}
+                              </select>
+                            </label>
+                          </div>
+                          <div><button className="btn" type="submit">Save risk</button></div>
+                        </form>
+                        <details className="add" style={{ marginTop: 12 }}>
+                          <summary className="link-button danger">Delete this risk…</summary>
+                          <form action={deleteRisk} className="inline-form">
+                            <input type="hidden" name="org_id" value={orgId} />
+                            <input type="hidden" name="risk_id" value={r.id} />
+                            <p className="small" style={{ flex: '1 1 260px' }}>
+                              Deletes this risk{actionsFor(r.id).length ? ` and its ${actionsFor(r.id).length} ${actionsFor(r.id).length === 1 ? 'action' : 'actions'}` : ''}. It can’t be undone.
+                            </p>
+                            <button className="btn btn-danger btn-small" type="submit">Yes, delete</button>
+                          </form>
+                        </details>
+                      </details>
+                    )}
+
                     <div>
                       {actionsFor(r.id).map((x) => {
                         const overdue = isOverdue(x.due_date, x.status)
                         return (
-                          <div key={x.id} className="divider-row">
-                            <span style={{ flex: '1 1 260px', fontSize: 14 }}>{x.title}</span>
-                            <span className="small muted">
-                              {[x.owner_name, x.due_date && `due ${formatDate(x.due_date)}`].filter(Boolean).join(' · ')}
-                            </span>
-                            {canEdit ? (
-                              <form action={setActionStatus} style={{ display: 'flex', gap: 6 }}>
-                                <input type="hidden" name="org_id" value={orgId} />
-                                <input type="hidden" name="action_id" value={x.id} />
-                                <select name="status" defaultValue={x.status} aria-label={`Status of ${x.title}`} style={{ minHeight: 36, padding: '4px 8px', fontSize: 13 }}>
-                                  {Object.entries(STATUS_LABEL).map(([v, l]) => <option key={v} value={v}>{l}</option>)}
-                                </select>
-                                <button className="btn btn-secondary btn-small" type="submit">Update</button>
-                              </form>
-                            ) : null}
-                            <span className={`pill pill-${overdue ? 'overdue' : x.status}`}>
-                              {overdue ? 'Overdue' : STATUS_LABEL[x.status]}
-                            </span>
+                          <div key={x.id} className="action-row">
+                            <div className="divider-row">
+                              <span style={{ flex: '1 1 260px', fontSize: 15 }}>{x.title}</span>
+                              <span className="small muted">
+                                {[x.owner_name, x.due_date && `due ${formatDate(x.due_date)}`].filter(Boolean).join(' · ')}
+                              </span>
+                              <span className={`pill pill-${overdue ? 'overdue' : x.status}`}>
+                                {overdue ? 'Overdue' : STATUS_LABEL[x.status]}
+                              </span>
+                            </div>
+                            {canEdit && (
+                              <details className="add edit-panel">
+                                <summary className="link-button">Edit action</summary>
+                                <form action={updateAction} className="inline-form">
+                                  <input type="hidden" name="org_id" value={orgId} />
+                                  <input type="hidden" name="action_id" value={x.id} />
+                                  <label style={{ flex: '2 1 260px' }}>Action<input name="title" required maxLength={300} defaultValue={x.title} /></label>
+                                  <label>Owner<input name="owner_name" maxLength={120} defaultValue={x.owner_name ?? ''} /></label>
+                                  <label style={{ flex: '0 1 170px' }}>Due date<input name="due_date" type="date" defaultValue={x.due_date ?? ''} /></label>
+                                  <label style={{ flex: '0 1 170px' }}>Status
+                                    <select name="status" defaultValue={x.status}>
+                                      {Object.entries(STATUS_LABEL).map(([v, l]) => <option key={v} value={v}>{l}</option>)}
+                                    </select>
+                                  </label>
+                                  <button className="btn" type="submit">Save</button>
+                                </form>
+                                <form action={deleteAction} style={{ marginTop: 10 }}>
+                                  <input type="hidden" name="org_id" value={orgId} />
+                                  <input type="hidden" name="action_id" value={x.id} />
+                                  <button className="link-button danger" type="submit">Delete this action</button>
+                                </form>
+                              </details>
+                            )}
                           </div>
                         )
                       })}

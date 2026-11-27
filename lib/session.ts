@@ -29,6 +29,13 @@ export async function requireViewer(): Promise<Viewer> {
   }
 }
 
+/** Only the platform DPO gets past this. */
+export async function requireDpo(): Promise<Viewer> {
+  const viewer = await requireViewer()
+  if (!viewer.isDpo) redirect('/')
+  return viewer
+}
+
 export type OrgAccess = {
   viewer: Viewer
   org: { id: string; name: string }

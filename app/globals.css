@@ -124,3 +124,23 @@ details.add[open] > summary { margin-bottom: 12px; }
 /* Login */
 .login-wrap { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 24px; background: var(--ink); }
 .login-card { width: 100%; max-width: 400px; background: #fff; border-radius: var(--radius); padding: 32px; display: flex; flex-direction: column; gap: 20px; }
+
+.btn-danger { background: var(--red); color: #fff; }
+.btn-danger:hover { background: #912018; color: #fff; }
+.link-button {
+  display: inline-flex; align-items: center; min-height: 32px; padding: 0; border: none; background: none;
+  font: inherit; font-size: 14px; font-weight: 600; color: var(--orange-text); cursor: pointer; text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.link-button.danger { color: var(--red); }
+.edit-panel[open] { background: #f8f9fa; border-radius: 10px; padding: 12px 14px; }
+.action-row + .action-row .divider-row { border-top: 1px solid var(--line-soft); }
+.action-row:first-child .divider-row { border-top: 1px solid var(--line-soft); }
+.action-row .edit-panel { margin: 0 0 8px; }
+.member-row { display: flex; flex-wrap: wrap; gap: 12px 20px; align-items: center; padding: 14px 0; border-top: 1px solid var(--line-soft); }
+.member-actions { display: flex; flex-direction: column; gap: 4px; flex: 1 1 100%; }
+@media (min-width: 900px) { .member-actions { flex: 0 1 auto; } }
+.notice { background: var(--orange-tint); border: 1px solid #f7c3a6; border-radius: 10px; padding: 14px 16px; display: flex; flex-direction: column; gap: 8px; }
+.link-box { display: flex; gap: 8px; flex-wrap: wrap; }
+.link-box input { flex: 1 1 220px; min-width: 0; font-size: 13px; }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); border: 0; }
